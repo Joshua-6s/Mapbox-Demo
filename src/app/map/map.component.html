@@ -1,0 +1,55 @@
+<div class="ship-filter-bar"><label for="ship-select">Ship:</label>
+<select id="ship-select">
+	<option value="ALL">All Ships</option>
+	<option value="shipA">Demo 1</option>
+	<option value="shipB">Demo 2</option>
+</select></div>
+<div id="map" style="height:90vh; width:100%; position:relative;">
+	<button id="projection-toggle" type="button" class="projection-toggle">Globe</button>
+	<div id="route-card" class="route-card">
+	<div class="route-card__header">
+		<div class="route-card__block">
+			<label>Vessel</label>
+			<div class="route-card__value" id="card-vessel">-</div>
+			<div class="route-card__sub" id="card-imo">IMO: -</div>
+		</div>
+		<div class="route-card__block">
+			<label>Voyage</label>
+			<div class="route-card__value" id="card-voyage">-</div>
+		</div>
+		<div class="route-card__block">
+			<label>Date</label>
+			<div class="route-card__value" id="card-date">-</div>
+		</div>
+	</div>
+	<div class="route-card__grid">
+		<div class="route-card__cell">
+			<label>FOULING RISK</label>
+			<div class="pill" id="card-risk">-</div>
+		</div>
+		<div class="route-card__cell">
+			<label>COATING SYSTEM</label>
+			<div class="route-card__value" id="card-coating">-</div>
+		</div>
+		<div class="route-card__cell">
+			<label>STATUS</label>
+			<div class="route-card__value" id="card-status">-</div>
+		</div>
+		<div class="route-card__cell">
+			<label>SEA TEMP</label>
+			<div class="route-card__value" id="card-sea-temp">-</div>
+		</div>
+		<div class="route-card__cell">
+			<label>IDLE DAYS</label>
+			<div class="route-card__value" id="card-idle">-</div>
+		</div>
+		<div class="route-card__cell route-card__cell--wide">
+			<label>DESTINATION</label>
+			<div class="route-card__value" id="card-destination">-</div>
+		</div>
+		<div class="route-card__cell route-card__cell--wide">
+			<label>ETA</label>
+			<div class="route-card__value" id="card-eta">-</div>
+		</div>
+	</div>
+</div>
