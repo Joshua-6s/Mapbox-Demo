@@ -1,0 +1,23 @@
+<div class="admin-bar">
+    <strong>Fouling Zone Admin</strong>
+    <button (click)="refresh()">Refresh Zones</button>
+  </div>
+  <div id="admin-map" class="admin-map"></div>
+  @if (pendingFeature) {
+    <div class="zone-form">
+      <h3>New Fouling Zone</h3>
+      <label>Extent
+        <select [(ngModel)]="extent">
+          <option value="VeryLow">VeryLow</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn-primary" (click)="saveZone()">Save Zone</button>
+        <button class="btn-secondary" (click)="discard()">Discard</button>
+      </div>
+    </div>
+}

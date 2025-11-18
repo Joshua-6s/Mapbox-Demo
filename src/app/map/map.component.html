@@ -1,11 +1,22 @@
-<div class="ship-filter-bar"><label for="ship-select">Ship:</label>
-<select id="ship-select">
-	<option value="ALL">All Ships</option>
-	<option value="shipA">Demo 1</option>
-	<option value="shipB">Demo 2</option>
-</select></div>
-<div id="map" style="height:90vh; width:100%; position:relative;">
+<div class="ship-filter-bar">
+	<label for="ship-select">Ship:</label>
+	<select id="ship-select">
+		<option value="ALL">All Ships</option>
+		<option value="shipA">Demo 1</option>
+		<option value="shipB">Demo 2</option>
+	</select>
+	<label for="risk-filter" id="risk-filter-label" style="display:none;">Risk:</label>
+	<select id="risk-filter" style="display:none;">
+		<option value="ALL">All</option>
+		<option value="VeryLow">VeryLow</option>
+		<option value="Low">Low</option>
+		<option value="Medium">Medium</option>
+		<option value="High">High</option>
+		<option value="Critical">Critical</option>
+	</select>
 	<button id="projection-toggle" type="button" class="projection-toggle">Globe</button>
+</div>
+<div id="map" style="height:90vh; width:100%; position:relative;">
 	<div id="route-card" class="route-card">
 	<div class="route-card__header">
 		<div class="route-card__block">

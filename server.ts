@@ -1,6 +1,7 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { CommonEngine } from '@angular/ssr';
 import express from 'express';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import bootstrap from './src/main.server';
@@ -17,8 +18,42 @@ export function app(): express.Express {
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
-  // Example Express Rest API endpoints
-  // server.get('/api/**', (req, res) => { });
+  // Fouling zones API
+  const zonesPath = join(browserDistFolder, '../../fouling-zones.json');
+  server.use(express.json());
+  server.get('/api/fouling-zones', (req, res) => {
+    try {
+      if (!fs.existsSync(zonesPath)) {
+        return res.json({ type: 'FeatureCollection', features: [] });
+      }
+      const raw = fs.readFileSync(zonesPath, 'utf-8');
+      return res.json(JSON.parse(raw));
+    } catch (e) {
+      return res.status(500).json({ error: 'Failed to load fouling zones' });
+    }
+  });
+  server.post('/api/fouling-zones', (req, res) => {
+    try {
+      const body = req.body;
+      if (!body || body.type !== 'Feature') {
+        return res.status(400).json({ error: 'Feature expected' });
+      }
+      let collection: any = { type: 'FeatureCollection', features: [] };
+      if (fs.existsSync(zonesPath)) {
+        collection = JSON.parse(fs.readFileSync(zonesPath, 'utf-8'));
+      }
+      if (!body.id) body.id = 'zone_' + Date.now();
+      body.properties = {
+        ...(body.properties || {}),
+        createdAt: new Date().toISOString()
+      };
+      collection.features.push(body);
+      fs.writeFileSync(zonesPath, JSON.stringify(collection, null, 2));
+      return res.status(201).json(body);
+    } catch (e) {
+      return res.status(500).json({ error: 'Failed to save fouling zone' });
+    }
+  });
   // Serve static files from /browser
   server.get('*.*', express.static(browserDistFolder, {
     maxAge: '1y'
