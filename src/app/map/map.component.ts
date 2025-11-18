@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Map, Marker } from 'mapbox-gl';
+import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import { environment } from '../../environments/environment';
 
 @Component({
@@ -20,6 +21,8 @@ export class MapComponent implements AfterViewInit {
   map!: Map;
   shipMarkers: Record<string, Marker> = {};
   selectedShipId: string | 'ALL' = 'ALL';
+  draw!: MapboxDraw;
+  currentExtent: 'VeryLow' | 'Low' | 'Medium' | 'High' | 'Critical' = 'Medium';
   ships: Array<{
     id: string;
     name: string;
@@ -181,6 +184,14 @@ export class MapComponent implements AfterViewInit {
       zoom: 3,
     });
 
+    // Initialize draw for user-defined fouling risk polygons
+    this.draw = new MapboxDraw({
+      displayControlsDefault: false,
+      controls: { polygon: true, trash: true },
+      defaultMode: 'draw_polygon'
+    });
+    this.map.addControl(this.draw, 'top-left');
+
     this.map.on('load', () => {
       // show markers only at start
       this.showAllMarkers();
@@ -271,6 +282,18 @@ export class MapComponent implements AfterViewInit {
     shipSelect?.addEventListener('change', (e) => {
       const value = (e.target as HTMLSelectElement).value;
       this.selectShip(value);
+    });
+    const riskSelect = document.getElementById('risk-select') as HTMLSelectElement | null;
+    riskSelect?.addEventListener('change', (e) => {
+      this.currentExtent = (e.target as HTMLSelectElement).value as any;
+      // update extent property of selected draw feature (if any) or future ones
+      const all = this.draw.getAll();
+      all.features.forEach((f: any) => {
+        if (f.properties && f.properties.extent) {
+          this.draw.setFeatureProperty(f.id, 'extent', f.properties.extent); // keep existing
+        }
+      });
+      this.applyRiskStyle();
     });
     const card = document.getElementById('route-card') as HTMLDivElement;
     const setText = (id: string, value: string) => {
@@ -401,5 +424,73 @@ export class MapComponent implements AfterViewInit {
       }
     });
 
+  // Draw events for fouling risk polygons
+  this.map.on('draw.create', e => this.handleDrawCreate(e));
+  this.map.on('draw.update', e => this.handleDrawUpdate(e));
+  this.map.on('draw.delete', e => this.handleDrawDelete(e));
+
+  }
+
+  private applyRiskStyle() {
+    const sourceId = 'draw-risk-polys';
+    const data = this.draw.getAll();
+    // propagate extent property to features
+    data.features = data.features.map((f: any) => ({
+      ...f,
+      properties: { ...(f.properties||{}), extent: f.properties?.extent || this.currentExtent }
+    }));
+    if (this.map.getSource(sourceId)) {
+      (this.map.getSource(sourceId) as any).setData(data);
+    } else {
+      this.map.addSource(sourceId, { type: 'geojson', data });
+      this.map.addLayer({
+        id: sourceId + '-fill',
+        type: 'fill',
+        source: sourceId,
+        paint: {
+          'fill-color': [
+            'match', ['get', 'extent'],
+            'VeryLow', '#2f7a38',
+            'Low', '#4caf50',
+            'Medium', '#ff9800',
+            'High', '#e53935',
+            'Critical', '#b71c1c',
+            '#007bff'
+          ],
+          'fill-opacity': 0.25
+        }
+      });
+      this.map.addLayer({
+        id: sourceId + '-outline',
+        type: 'line',
+        source: sourceId,
+        paint: {
+          'line-color': [
+            'match', ['get', 'extent'],
+            'VeryLow', '#2f7a38',
+            'Low', '#4caf50',
+            'Medium', '#ff9800',
+            'High', '#e53935',
+            'Critical', '#b71c1c',
+            '#007bff'
+          ],
+          'line-width': 2
+        }
+      });
+    }
+  }
+
+  private handleDrawCreate(e: any) {
+    // newly created features get currentExtent
+    e.features.forEach((f: any) => {
+      this.draw.setFeatureProperty(f.id, 'extent', this.currentExtent);
+    });
+    this.applyRiskStyle();
+  }
+  private handleDrawUpdate(_e: any) {
+    this.applyRiskStyle();
+  }
+  private handleDrawDelete(_e: any) {
+    this.applyRiskStyle();
   }
 }

@@ -4,6 +4,17 @@
 	<option value="shipA">Demo 1</option>
 	<option value="shipB">Demo 2</option>
 </select></div>
+<div class="draw-risk-bar">
+	<label for="risk-select">Draw Fouling Risk:</label>
+	<select id="risk-select">
+		<option value="VeryLow">VeryLow</option>
+		<option value="Low">Low</option>
+		<option value="Medium" selected>Medium</option>
+		<option value="High">High</option>
+		<option value="Critical">Critical</option>
+	</select>
+	<small>Use polygon tool to draw areas. Trash to delete.</small>
+</div>
 <div id="map" style="height:90vh; width:100%; position:relative;">
 	<button id="projection-toggle" type="button" class="projection-toggle">Globe</button>
 	<div id="route-card" class="route-card">
