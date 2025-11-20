@@ -367,62 +367,54 @@ export class MapComponent implements AfterViewInit {
       this.map.getCanvas().style.cursor = '';
     });
     // Add heatmap after style load if not already added
-    this.map.on('load', () => {
-      if (!this.map.getSource('heatPoints')) {
-        this.map.addSource('heatPoints', {
-          type: 'geojson',
-          data: {
-            type: 'FeatureCollection',
-            features: [
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [85.27, 13.08] }, properties: { intensity: 0.8 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [81.0, 15.0] }, properties: { intensity: 0.5 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [98.0, 14.0] }, properties: { intensity: 1.0 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [80.27, 13.08] }, properties: { intensity: 0.3 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [83.0, 15.0] }, properties: { intensity: 0.6 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [90.0, 14.0] }, properties: { intensity: 1.0 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [90.1, 14.0] }, properties: { intensity: 1.0 } },
-              { type: 'Feature', geometry: { type: 'Point', coordinates: [90.3, 14.0] }, properties: { intensity: 1.0 } }
+   // Add heatmap AFTER style load and BEFORE terrain/globe
+this.map.once('styledata', () => {
+  if (this.map.getSource('heatPoints')) return;
 
-            ]
-          }
-        });
-        this.map.addLayer({
-          id: 'heatmap-layer',
-          type: 'heatmap',
-          source: 'heatPoints',
-          paint: {
-            'heatmap-weight': ['get', 'intensity'],
-            'heatmap-intensity': [
-              'interpolate', ['linear'], ['zoom'],
-              0, 0.5,
-              5, 1.0,
-              8, 2.0
-            ],
-            'heatmap-radius': [
-              'interpolate', ['linear'], ['zoom'],
-              0, 10,
-              5, 30,
-              8, 50
-            ],
-            'heatmap-opacity': [
-              'interpolate', ['linear'], ['zoom'],
-              0, 0.9,
-              6, 0.8,
-              10, 0.6
-            ],
-            'heatmap-color': [
-              'interpolate', ['linear'], ['heatmap-density'],
-              0.0, 'rgba(0,255,0,0)',
-              0.2, 'rgba(0,255,0,0.6)',
-              0.4, 'rgba(255,255,0,0.7)',
-              0.6, 'rgba(255,165,0,0.8)',
-              0.8, 'rgba(255,69,0,0.9)',
-              1.0, 'rgba(255,0,0,1)'
-            ]
-          }
-        });
-      }
-    });
+  this.map.addSource('heatPoints', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [85.27, 13.08] }, properties: { bucket: 'high', intensity: 0.9 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [81.0, 15.0] }, properties: { bucket: 'medium', intensity: 0.6 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [98.0, 14.0] }, properties: { bucket: 'high', intensity: 1.0 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [82.27, 13.08] }, properties: { bucket: 'low', intensity: 0.8 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [83.0, 15.0] }, properties: { bucket: 'medium', intensity: 0.5 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [90.0, 14.0] }, properties: { bucket: 'high', intensity: 0.95 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [90.1, 14.0] }, properties: { bucket: 'high', intensity: 0.92 } },
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [90.3, 14.0] }, properties: { bucket: 'high', intensity: 0.97 } }
+      ]
+    }
+  });
+
+  // Insert BELOW all line/polygon layers
+  const beforeId = this.map.getLayer('riskZone-layer') ? 'riskZone-layer' : undefined;
+
+  this.map.addLayer({
+    id: 'heat-disks',
+    type: 'circle',
+    source: 'heatPoints',
+    paint: {
+      'circle-color': [
+        'match', ['get', 'bucket'],
+        'low', '#2f7a38',
+        'medium', '#ff9800',
+        'high', '#e53935',
+        '#888'
+      ],
+      'circle-radius': [
+        'interpolate', ['linear'], ['zoom'],
+        0, ['*', 12, ['get', 'intensity']],
+        5, ['*', 28, ['get', 'intensity']],
+        8, ['*', 42, ['get', 'intensity']]
+      ],
+      'circle-opacity': 0.75,
+      'circle-blur': 0.6
+    }
+  }, beforeId);  // <-- IMPORTANT
+});
+
 
   // Draw events for fouling risk polygons
   this.map.on('draw.create', e => this.handleDrawCreate(e));
